@@ -1,5 +1,4 @@
 import functools
-import warnings
 from pathlib import Path
 from typing import Literal
 
@@ -30,14 +29,6 @@ cfg_rayleigh_processor = {  # (platform, sensor) -> config
         "srf_getter_arg": "sentinel3_1_olci",
     },
 }
-
-def _import_ancillary_nasa():
-    """Import Ancillary_NASA from eoread (optional dependency)"""
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", UserWarning)
-        from eoread.ancillary.nasa import Ancillary_NASA
-    return Ancillary_NASA
-
 
 def load_rayleigh_lut(lut_rayleigh_pp: Path,
                       lut_rayleigh_sp: Path,
@@ -653,7 +644,7 @@ def process_rayleigh_dataset(
         - `total_column_ozone` : Total column ozone
         - `total_column_water_vapour` : Total column water vapour
     """
-    Ancillary_NASA = _import_ancillary_nasa()
+    from eoread.ancillary.nasa import Ancillary_NASA  # optional dependency
 
     l1 = input_dataset
 
