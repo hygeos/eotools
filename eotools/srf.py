@@ -578,7 +578,7 @@ def integrate_srf(
     wav dimension of the srf (resample="srf").
 
     integration_function: can be one of:
-        - np.trapz
+        - np.trapezoid
         - scipy.integrate.simpson
     
     If the SRFs are defined over more than 1 dimension, the spectral dimension is
@@ -708,7 +708,7 @@ class _Func_ODR:
         return simpson(y, x=x)
 
     def trapz(y, x=None):
-        return np.trapz(y, x=x)
+        return np.trapezoid(y, x=x)
 
 
 def plot_srf(srf: xr.Dataset):

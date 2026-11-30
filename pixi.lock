@@ -3985,7 +3985,7 @@ packages:
 - pypi: ./
   name: eotools
   requires_dist:
-  - numpy
+  - numpy>=2
   - pandas
   - scipy
   - dask

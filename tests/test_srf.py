@@ -28,7 +28,7 @@ level1 = pytest.fixture(samples.level1_msi)
 @pytest.mark.parametrize('gas', ['o3', 'no2'])
 @pytest.mark.parametrize('integration_function', **parametrize_dict({
     'simpson': simpson,
-    'trapz': np.trapz,
+    'trapezoid': np.trapezoid,
 }))
 def test_integrate_srf(platform, sensor, gas, integration_function):
     srf = get_SRF((platform, sensor))

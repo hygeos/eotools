@@ -7,7 +7,7 @@ license = "Apache-2.0"
 readme = "README.md"
 requires-python = ">= 3.11"
 dependencies = [
-    "numpy",
+    "numpy>=2",  # np.trapezoid
     "pandas",
     "scipy",
     "dask",
