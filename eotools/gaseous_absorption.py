@@ -40,17 +40,41 @@ def get_climate_data(dirname: Union[str, Path]) -> None:
     download_url('https://docs.hygeos.com/s/4tzqH25SwK9iGMw/download/trop_f_no2_200m.hdf',dirname)
 
 
+def header_length(path: Union[str, Path]) -> int:
+    """Number of header lines of a SeaBASS-like text file.
+
+    The header ends with a line ``/end_header`` (included in the count).
+
+    Parameters
+    ----------
+    path : str or Path
+        Path to the text file.
+
+    Returns
+    -------
+    int
+        Number of lines to skip before the data.
+    """
+    with open(path) as fp:
+        for i, line in enumerate(fp, start=1):
+            if line.strip().lower() == '/end_header':
+                return i
+    raise ValueError(f'No "/end_header" line in {path}')
+
+
 def get_absorption(gaz: str, dirname: Optional[Union[str, Path]]=None):
     """Read absorption cross-section data for a given gas.
 
     Downloads (if necessary) and parses a tabular text file that contains
     wavelength-dependent absorption values for the requested gas species.
-    The metadata (URL, skip-rows, etc.) is looked up in *absorption_MTL.csv*.
+    The URL of the file is looked up in *absorption_MTL.csv*. The file is a
+    SeaBASS-like text file: its header, ending with ``/end_header``, is
+    skipped, and the data are two columns (wavelength in nm, absorption).
 
     Parameters
     ----------
     gaz : str
-        Gas species identifier (e.g. "O3", "NO2").  Must match a
+        Gas species identifier (e.g. "o3", "no2").  Must match a
         ``gaz`` entry in the absorption metadata file.
     dirname : str, Path, or None, optional
         Directory in which to cache the downloaded file.  Defaults to
@@ -67,17 +91,19 @@ def get_absorption(gaz: str, dirname: Optional[Union[str, Path]]=None):
 
     k_path = pd.read_csv(file_absorption_MTL, header=0)
     urlpath = k_path[k_path['gaz'] == gaz]['url_txt']
-    skiprows = k_path[k_path['gaz'] == gaz]['skiprows'].values[0]
     if len(urlpath) == 0:
         raise FileNotFoundError(f'No corresponding file for gaz ({gaz})')
-    
+
     txt_path = download_url(urlpath.values[0], dirname, verbose=False)
-    abs_rate = pd.read_csv(txt_path, skiprows=skiprows, 
-                    engine='python', dtype=float,
-                    index_col=False, sep=' ',
-                    names=["Wavelength", "Value"])
-    k = xr.DataArray(abs_rate['Value'].to_numpy(), dims=["wav"])
-    k = k.assign_coords(wav=abs_rate['Wavelength'].to_numpy())
+    # The header length is determined from the "/end_header" line: a fixed
+    # number of rows to skip was interpreted differently by pandas 2 and 3
+    # (quoted text spanning several lines in the header of k_no2.txt)
+    abs_rate = np.loadtxt(txt_path, skiprows=header_length(txt_path),
+                          dtype=float, ndmin=2)
+    assert abs_rate.shape[1] == 2, \
+        f'Expected 2 columns (wavelength, absorption) in {txt_path}'
+    k = xr.DataArray(abs_rate[:, 1], dims=["wav"])
+    k = k.assign_coords(wav=abs_rate[:, 0])
     k['wav'].attrs.update({"units": "nm"})
 
     return k
