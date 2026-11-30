@@ -87,8 +87,9 @@ def get_SRF(
             file_srf, header=0, index_col=False, dtype=str, comment="#"
         )
 
-        csv_platform = csv_data["platform"].astype("str").apply(apply_fuzzy)
-        csv_sensor = csv_data["sensor"].astype("str").apply(apply_fuzzy)
+        # empty cells: "" (with pandas 3, astype("str") keeps them as NaN)
+        csv_platform = csv_data["platform"].fillna("").astype("str").apply(apply_fuzzy)
+        csv_sensor = csv_data["sensor"].fillna("").astype("str").apply(apply_fuzzy)
 
         # search in the srf.csv file
         eq = (csv_sensor == apply_fuzzy(sensor)) & (
