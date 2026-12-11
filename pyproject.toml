@@ -1,6 +1,6 @@
 [project]
 name = "eotools"
-version = "1.0.0"
+version = "1.0.1"
 description = "A collection of tools and modules for building processing chains."
 authors = [{name = "HYGEOS team"}]
 license = "Apache-2.0"

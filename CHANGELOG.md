@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.1 (2026-12-11)
+
+### Fixed
+- Compatibility with pandas 3: reading of the absorption files in `get_absorption` (header skipped up to `/end_header`), empty platform/sensor cells of `srf.csv` in `get_SRF`.
+- Compatibility with numpy 2: `np.trapz` replaced by `np.trapezoid`; `numpy>=2` is now required.
+- `rayleigh`: plain lazy import of `Ancillary_NASA`.
+
 ## v1.0.0 (2026-11-27)
 
 ### Breaking changes
